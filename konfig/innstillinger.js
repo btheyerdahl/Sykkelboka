@@ -8,8 +8,8 @@
 // Nøkkelen er bruker-ID-en (UID) fra Firebase-konsollen → Authentication → Users.
 // Står en bruker ikke her, vises første del av e-postadressen.
 export const brukere = {
-  // 'ERSTATT_MED_UID_1': 'Meg',
-  // 'ERSTATT_MED_UID_2': 'Kona',
+  'CnFai8bR9wNeqr2XbXCx44bC52x2': 'Meg',
+  'oFW3Piyv6xPrxE9xWtD31QBDlEJ2': 'Kona',
 };
 
 // Sykkeltyper. «id» lagres i databasen – ikke endre den for typer som er i bruk.
