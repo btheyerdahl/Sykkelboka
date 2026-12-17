@@ -10,8 +10,8 @@
 // ─────────────────────────────────────────────────────────────
 
 export const firebaseConfig = {
-  apiKey: 'ERSTATT_MEG',
-  authDomain: 'ERSTATT_MEG.firebaseapp.com',
-  projectId: 'ERSTATT_MEG',
-  appId: 'ERSTATT_MEG',
+  apiKey: 'AIzaSyCTubK5M5Wi_tgwb9--SjLMPAuew-8XEYQ',
+  authDomain: 'sykkelboka.firebaseapp.com',
+  projectId: 'sykkelboka',
+  appId: '1:191806107273:web:56b94015572e42b76be058',
 };
