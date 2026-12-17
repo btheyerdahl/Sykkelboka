@@ -1,0 +1,16 @@
+rules_version = '2';
+
+// Bare de to brukerne i listen under får lese og skrive. Alle andre avvises.
+// Bytt ut ERSTATT_MED_UID_1 og ERSTATT_MED_UID_2 med bruker-ID-ene (UID) fra
+// Firebase-konsollen → Authentication → Users, og publiser reglene på nytt.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function tillatt() {
+      return request.auth != null
+        && request.auth.uid in ['ERSTATT_MED_UID_1', 'ERSTATT_MED_UID_2'];
+    }
+    match /{document=**} {
+      allow read, write: if tillatt();
+    }
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "sykler": [
+    {
+      "id": "eksempel-sti",
+      "navn": "Eksempel stisykkel",
+      "eier": "",
+      "type": "sti",
+      "merke": "",
+      "modell": "",
+      "aarsmodell": "",
+      "rammestorrelse": "",
+      "rammenummer": "",
+      "kjopsdato": "",
+      "status": "aktiv",
+      "notat": "",
+      "bremsesystem": { "type": "hydraulisk skivebrems", "vaeske": "mineralolje" },
+      "referanse": {
+        "demperForan": { "lufttrykk": "", "sag": "", "rebound": "", "kompresjon": "" },
+        "demperBak":   { "lufttrykk": "", "sag": "", "rebound": "", "kompresjon": "" }
+      },
+      "komponenter": [
+        { "kategori": "kjede", "merke": "", "modell": "", "delenummer": "",
+          "storrelse": "12-speed", "montert": "", "intervallMnd": null,
+          "synlighet": "primær", "kilde": "produsentspesifikasjon",
+          "verifisert": false, "notat": "" }
+      ],
+      "dekk": [
+        { "posisjon": "par", "merke": "", "modell": "", "dekktype": "tubeless ready",
+          "dimensjon": "60-622 (29x2.4)", "sesong": "sommer",
+          "trykk": { "foran": "", "bak": "" },
+          "oppsett": "tubeless",
+          "tubeless": { "ventil": "presta", "ventillengde": "", "vaeske": "", "sistPafylt": "" },
+          "slange": null,
+          "forsteMontering": "", "status": "montert", "notat": "" },
+        { "posisjon": "par", "merke": "", "modell": "", "dekktype": "clincher",
+          "dimensjon": "", "sesong": "piggdekk",
+          "trykk": { "foran": "", "bak": "" },
+          "oppsett": "slange",
+          "tubeless": null,
+          "slange": { "type": "butyl", "dimensjon": "", "ventil": "presta", "ventillengde": "" },
+          "forsteMontering": "", "status": "lager", "notat": "" }
+      ],
+      "ekstrautstyr": [
+        { "navn": "", "merke": "", "modell": "", "spesifikasjon": "", "montert": "", "notat": "" }
+      ],
+      "verktoy": []
+    }
+  ]
+}

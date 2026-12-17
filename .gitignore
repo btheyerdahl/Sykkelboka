@@ -1,0 +1,5 @@
+# Utfylt seed-fil med private data (rammenumre osv.) skal ikke ligge i det offentlige repoet.
+seed/sykler.privat.json
+*.privat.json
+node_modules/
+.firebase/
