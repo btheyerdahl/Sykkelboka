@@ -228,3 +228,17 @@ input:focus, select:focus, textarea:focus { outline: 3px solid var(--hoved-lys);
 .kompakt-liste { padding-left: 1.2rem; font-size: .9rem; }
 .forslag { padding-left: 1.2rem; }
 .forslag li { margin-bottom: .6rem; }
+
+/* Tabell (dekk og ventiler) */
+.oppsummering { font-weight: 600; font-size: 1.05rem; }
+.tabell-ramme { overflow-x: auto; -webkit-overflow-scrolling: touch; background: var(--flate); border: 1px solid var(--linje); border-radius: var(--radius); }
+.tabell { border-collapse: collapse; width: 100%; font-size: .92rem; }
+.tabell th, .tabell td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--linje); vertical-align: top; }
+.tabell th { font-size: .8rem; color: var(--dempet); white-space: nowrap; }
+.tabell tr:last-child td { border-bottom: none; }
+.gruppetittel { margin: 1rem 0 .5rem; color: var(--dempet); }
+.blokk .handlelenke + .handlelenke { border-top: 1px solid var(--linje); }
+details.historikk { margin: .3rem 0; font-size: .9rem; }
+details.historikk > summary { min-height: 40px; padding: 8px 12px; font-weight: 400; }
+.gammel { text-decoration: line-through; color: var(--dempet); }
+.fareblokk { border-color: var(--fare); margin-top: 2rem; }

@@ -46,6 +46,7 @@ export const handlinger = [
   { id: 'service', navn: 'Service' },
   { id: 'kjedemaling', navn: 'Kjedemåling' },
   { id: 'sesongsjekk', navn: 'Sesongsjekk' },
+  { id: 'turklargjoring', navn: 'Turklargjøring' },
 ];
 
 // Handlinger som nullstiller et vedlikeholdsintervall på en komponent.
@@ -55,4 +56,9 @@ export const nullstillerIntervall = ['bytte', 'vedlikehold', 'service', 'lufting
 export const dekksesonger = ['sommer', 'vinter', 'piggdekk', 'helår'];
 export const dekkposisjoner = ['par', 'foran', 'bak'];
 export const slangetyper = ['butyl', 'TPU', 'lateks'];
-export const ventiltyper = ['presta', 'schrader', 'dunlop'];
+// Ventiltyper er en fast liste. «id» lagres i databasen.
+export const ventiltyper = [
+  { id: 'presta', navn: 'presta' },
+  { id: 'schrader', navn: 'bilventil (Schrader)' },
+  { id: 'dunlop', navn: 'Dunlop (vanlig sykkelventil)' },
+];

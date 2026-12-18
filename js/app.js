@@ -12,6 +12,8 @@ import { handlelisteSide } from './sider/handleliste.js';
 import { sjekklisteSide } from './sider/sjekkliste.js';
 import { dataSide } from './sider/data.js';
 import { adminSeedSide } from './sider/admin-seed.js';
+import { turerSide, turSide } from './sider/turer.js';
+import { dekkoversiktSide } from './sider/dekkoversikt.js';
 
 const ruter = [
   [/^$/, dashboardSide],
@@ -23,6 +25,9 @@ const ruter = [
   [/^handleliste$/, handlelisteSide],
   [/^data$/, dataSide],
   [/^admin-seed$/, adminSeedSide],
+  [/^turer$/, turerSide],
+  [/^tur\/([^/]+)$/, turSide],
+  [/^dekkoversikt$/, dekkoversiktSide],
 ];
 
 const meny = [
@@ -69,7 +74,7 @@ function render() {
   rot.replaceChildren(
     h('main', { id: 'innhold' }, innhold),
     h('nav', { class: 'bunnmeny' }, meny.map(([m, navn, ikon]) => {
-      const aktivFane = m === '' ? s === '' : s === m || (m === 'sykler' && /^(sykkel|ny-sykkel|sjekkliste)/.test(s));
+      const aktivFane = m === '' ? s === '' : s === m || (m === 'sykler' && /^(sykkel|ny-sykkel|sjekkliste|dekkoversikt)/.test(s)) || (m === 'data' && /^(turer|tur\/|admin-seed)/.test(s));
       return h('a', { href: `#/${m}`, class: aktivFane ? 'aktiv' : '' },
         h('span', { class: 'ikon', 'aria-hidden': 'true' }, ikon), navn,
         m === 'handleliste' && antall ? h('span', { class: 'merke-tall' }, antall) : null);

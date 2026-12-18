@@ -1,13 +1,14 @@
 // Service worker: gjør at appen åpner seg også uten dekning.
 // Øk versjonsnummeret når du vil tvinge fram oppdatering av alle filer.
-const CACHE = 'sykkelboka-v1';
+const CACHE = 'sykkelboka-v2';
 const FILER = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
   'ikoner/ikon-192.png', 'ikoner/ikon-512.png', 'ikoner/apple-touch-icon.png',
-  'js/app.js', 'js/firebase.js', 'js/firebase-config.js', 'js/data.js', 'js/util.js', 'js/import.js', 'js/skjema.js',
+  'js/app.js', 'js/tur.js', 'js/firebase.js', 'js/firebase-config.js', 'js/data.js', 'js/util.js', 'js/import.js', 'js/skjema.js',
   'js/sider/innlogging.js', 'js/sider/dashboard.js', 'js/sider/sykler.js', 'js/sider/sykkel.js', 'js/sider/ny-sykkel.js',
   'js/sider/logg.js', 'js/sider/handleliste.js', 'js/sider/sjekkliste.js', 'js/sider/data.js', 'js/sider/admin-seed.js',
-  'konfig/innstillinger.js', 'konfig/komponentkatalog.js', 'konfig/sjekklister.js', 'konfig/verktoy.js',
+  'js/sider/turer.js', 'js/sider/dekkoversikt.js',
+  'konfig/innstillinger.js', 'konfig/komponentkatalog.js', 'konfig/sjekklister.js', 'konfig/verktoy.js', 'konfig/pakkeliste.js',
 ];
 
 self.addEventListener('install', (e) => {

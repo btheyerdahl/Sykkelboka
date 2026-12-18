@@ -1,6 +1,6 @@
 import { h, kopier, kopierbar, visDato, iDag, tekstAv } from '../util.js';
 import {
-  handlelisteLinjer, sykkel as hentSykkel, kategoriNavn, bremseInfo, oppdater, dekkFlagg, dekkTittel, alleSykler,
+  handlelisteLinjer, sykkel as hentSykkel, kategoriNavn, bremseInfo, oppdater, dekkFlagg, dekkTittel, alleSykler, ventilTekst,
 } from '../data.js';
 import { loggSkjema, bremseBoks } from '../skjema.js';
 import { tubelessPafyll } from './sykkel.js';
@@ -15,12 +15,12 @@ function beskriv(l) {
   }
   const pos = o.posisjon === 'par' ? 'par' : o.posisjon;
   if (l.element === 'slange') {
-    return { tittel: `Slange (${pos})`, navn: tekstAv(o.slange?.type, 'slange'), standard: tekstAv(o.slange?.dimensjon || o.dimensjon, o.slange?.ventil, o.slange?.ventillengde) };
+    return { tittel: `Slange (${pos})`, navn: tekstAv(o.slange?.type, 'slange'), standard: tekstAv(o.slange?.dimensjon || o.dimensjon, ventilTekst(o)) };
   }
   if (l.element === 'vaeske') {
     return { tittel: 'Tubeless-væske', navn: o.tubeless?.vaeske || '', standard: '' };
   }
-  return { tittel: `Dekk (${pos}, ${o.sesong || ''})`, navn: tekstAv(o.merke, o.modell), standard: tekstAv(o.dimensjon, o.dekktype) };
+  return { tittel: `Dekk (${pos}, ${o.sesong || ''})`, navn: tekstAv(o.merke, o.modell), standard: [o.dimensjon, o.dekktype, ventilTekst(o)].filter(Boolean).join(' · ') };
 }
 
 function settStatus(l, status) {

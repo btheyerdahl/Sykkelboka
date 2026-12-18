@@ -25,6 +25,7 @@ export function syklerSide() {
 
   return h('section', { class: 'side' },
     h('div', { class: 'tittelrad' }, h('h1', {}, 'Sykler'), h('a', { class: 'knapp liten-knapp', href: '#/ny-sykkel' }, '+ Ny sykkel')),
+    h('a', { class: 'handlelenke', href: '#/dekkoversikt' }, h('span', {}, 'Dekk og ventiler – oversikt'), h('span', { class: 'liten' }, '›')),
     h('div', { class: 'filtre' },
       velg('eier', eiere.map((e) => [e, e]), 'Alle eiere'),
       velg('type', sykkeltyper.map((t) => [t.id, t.navn]), 'Alle typer'),

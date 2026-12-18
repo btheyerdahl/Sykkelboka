@@ -9,12 +9,12 @@ import {
   auth, db, collection, doc, onSnapshot, setDoc, updateDoc, deleteDoc, writeBatch,
 } from './firebase.js';
 import { katalog, bremsekategorier } from '../konfig/komponentkatalog.js';
-import { brukere, handlinger, nullstillerIntervall } from '../konfig/innstillinger.js';
+import { brukere, handlinger, nullstillerIntervall, ventiltyper } from '../konfig/innstillinger.js';
 import {
   melding, nyId, iDag, leggTilMnd, mndMellom, varighet, tekstAv,
 } from './util.js';
 
-export const SAMLINGER = ['sykler', 'komponenter', 'dekk', 'ekstrautstyr', 'verktoy', 'logg', 'sjekklister'];
+export const SAMLINGER = ['sykler', 'komponenter', 'dekk', 'ekstrautstyr', 'verktoy', 'logg', 'sjekklister', 'turer'];
 
 export const state = {
   data: Object.fromEntries(SAMLINGER.map((s) => [s, new Map()])),
@@ -74,6 +74,8 @@ export function oppdater(samling, id, endringer) { skriv(updateDoc(doc(db, samli
 export function slett(samling, id) { skriv(deleteDoc(doc(db, samling, id))); }
 export function nyBatch() { return writeBatch(db); }
 export function batchSett(batch, samling, id, data) { batch.set(doc(db, samling, id), data); }
+export function batchOppdater(batch, samling, id, data) { batch.update(doc(db, samling, id), data); }
+export function batchSlett(batch, samling, id) { batch.delete(doc(db, samling, id)); }
 export function sendBatch(batch) { skriv(batch.commit()); }
 
 // ── Oppslag ─────────────────────────────────────────────────
@@ -122,8 +124,28 @@ export function brukerNavn(r) {
 export function dekkTittel(d) {
   return tekstAv(d.merke, d.modell) || 'Dekk';
 }
+// Ventiltype: id → navn, og tolking av fritekst fra import.
+export const ventilNavn = (id) => ventiltyper.find((v) => v.id === id)?.navn || id || '';
+export function tolkVentil(v) {
+  const s = String(v || '').trim();
+  if (!s) return '';
+  if (/schrader|bil/i.test(s)) return 'schrader';
+  if (/dunlop|vanlig|wood|blitz/i.test(s)) return 'dunlop';
+  if (/presta|racer|sclaverand|fransk/i.test(s)) return 'presta';
+  return s;
+}
+// Ventilen på et dekksett (fra tubeless- eller slangeoppsettet).
+export function dekkVentil(d) {
+  const o = d?.oppsett === 'tubeless' ? d.tubeless : d?.slange;
+  return { type: o?.ventil || '', lengde: o?.ventillengde || '' };
+}
+export function ventilTekst(d) {
+  const v = dekkVentil(d);
+  return [ventilNavn(v.type), v.lengde].filter(Boolean).join(' ');
+}
+// «Maxxis Rekon · 60-622 · tubeless · presta 44 mm» – ventilen vises alltid sammen med dimensjonen.
 export function dekkKort(d) {
-  return [dekkTittel(d), d.dimensjon, d.oppsett].filter(Boolean).join(' · ');
+  return [dekkTittel(d), d.dimensjon, d.oppsett, ventilTekst(d)].filter(Boolean).join(' · ');
 }
 export function objektNavn(l) {
   if (!l.objekt) return '';

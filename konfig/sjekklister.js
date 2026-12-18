@@ -63,3 +63,22 @@ export const punkter = [
   // Høst
   { id: 'hoest-vinter', tekst: 'Vinterlagring eller bytte til vinterdekk/piggdekk', sesong: 'høst' },
 ];
+
+// ─────────────────────────────────────────────────────────────
+// «Før tur»-sjekk (langtur og sykkelferie). Ikke sesongbundet.
+// Samme felter som over, unntatt «sesong».
+// ─────────────────────────────────────────────────────────────
+export const turpunkter = [
+  { id: 'tur-kjede', tekst: 'Kjede: mål slitasje – god margin før turen', handling: 'kjedemaling' },
+  { id: 'tur-klosser', tekst: 'Bremseklosser: god margin igjen', handling: 'bremser' },
+  { id: 'tur-dekk', tekst: 'Dekk: slitasje, kutt og trykk', handling: 'dekktrykk' },
+  { id: 'tur-tubeless', tekst: 'Tubeless-væske: nok og fersk', krever: 'tubeless', handling: 'tubeless' },
+  { id: 'tur-bremser', tekst: 'Bremsefunksjon foran og bak' },
+  { id: 'tur-trykkpunkt', tekst: 'Fast trykkpunkt på bremsene', krever: 'hydraulisk' },
+  { id: 'tur-gir', tekst: 'Girjustering: alle gir går rent' },
+  { id: 'tur-bolter', tekst: 'Bolter og tiltrekkingsmoment' },
+  { id: 'tur-hjul', tekst: 'Hjul: eiker, slark og retthet' },
+  { id: 'tur-lys', tekst: 'Lys virker og er ladet', krever: 'lys' },
+  { id: 'tur-batteri', tekst: 'Batteriet er fulladet', typer: ['el'] },
+  { id: 'tur-lader', tekst: 'Laderen er pakket', typer: ['el'] },
+];

@@ -3,6 +3,9 @@ import {
   aktiveSykler, sesongStatus, forfalteKomponenter, sisteLogg, handlingNavn, handlelisteLinjer, kategoriNavn,
 } from '../data.js';
 import { loggSkjema } from '../skjema.js';
+import { kommendeTurer, gjenstaar as turGjenstaar, dagerTil } from '../tur.js';
+import { turSkjema } from './turer.js';
+import { state } from '../data.js';
 import { sesongMerke } from './sykler.js';
 
 export function dashboardSide() {
@@ -13,10 +16,22 @@ export function dashboardSide() {
   const lengst = sykler.map((s) => ({ s, sist: sisteLogg(s.id) }))
     .sort((a, b) => (a.sist?.dato || '').localeCompare(b.sist?.dato || '')).slice(0, 5);
   const handle = handlelisteLinjer().length;
+  const turer = kommendeTurer([...state.data.turer.values()]);
 
   return h('section', { class: 'side' },
     h('h1', {}, 'Sykkelboka'),
-    h('button', { class: 'knapp stor bred', onclick: () => loggSkjema() }, '+ Logg vedlikehold'),
+    h('div', { class: 'knapper' },
+      h('button', { class: 'knapp stor', onclick: () => loggSkjema() }, '+ Logg vedlikehold'),
+      h('button', { class: 'knapp stor sekundaer', onclick: () => turSkjema() }, '+ Ny tur')),
+
+    turer.length ? h('div', { class: 'blokk' },
+      h('h2', {}, 'Kommende tur'),
+      h('ul', { class: 'lenkeliste' }, turer.map((t) => {
+        const rest = turGjenstaar(t);
+        return h('li', {}, h('a', { href: `#/tur/${t.id}` },
+          h('span', {}, h('strong', {}, t.navn), ` – tur ${dagerTil(t)}`),
+          rest ? h('span', { class: 'merke varsel' }, `${rest} punkter gjenstår`) : h('span', { class: 'merke ok' }, 'Klar')));
+      }))) : null,
 
     h('div', { class: 'blokk' },
       h('h2', {}, sesongNavn(sesong)),

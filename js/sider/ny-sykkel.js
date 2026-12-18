@@ -1,5 +1,7 @@
 import { h, melding } from '../util.js';
-import { lesSykkelJson, normaliserSykkel, skrivSykkel } from '../import.js';
+import {
+  lesSykkelJson, normaliserSykkel, skrivSykkel, oppdateringsplan, skrivOppdatering,
+} from '../import.js';
 import { sykkel as hentSykkel, kategoriNavn } from '../data.js';
 import { sykkelSkjema } from '../skjema.js';
 import { typeNavn } from './sykler.js';
@@ -34,6 +36,21 @@ export function forhandsvisning(n, { finnes = false } = {}) {
     n.advarsler.length ? h('ul', { class: 'advarsler' }, n.advarsler.map((a) => h('li', {}, a))) : null);
 }
 
+const visVerdi = (v) => (v === '' || v === null || v === undefined ? '(tomt)' : String(v));
+
+// Forhåndsvisning av en oppdatering av en sykkel som finnes fra før.
+export function oppdateringsvisning(p) {
+  return h('article', { class: 'kort' },
+    h('div', { class: 'kort-topp' }, h('h3', {}, p.navn), h('span', { class: 'merke noytral' }, 'Oppdateres')),
+    !p.ops.length ? h('p', {}, 'Ingen endringer – alt i JSON-en finnes allerede.') : null,
+    p.nye.length ? [h('h4', {}, `Nye (${p.nye.length})`), h('ul', { class: 'kompakt-liste' }, p.nye.map((t) => h('li', {}, t)))] : null,
+    p.endret.length ? [h('h4', {}, `Endret (${p.endret.length})`), h('ul', { class: 'kompakt-liste' }, p.endret.map((e) => h('li', {},
+      h('strong', {}, `${e.omrade}, ${e.felt}: `), h('span', { class: 'gammel' }, visVerdi(e.fra)), ' → ', visVerdi(e.til))))] : null,
+    p.uendret.length ? h('p', { class: 'liten' }, `Uendret: ${p.uendret.join(', ')}`) : null,
+    h('p', { class: 'hjelp' }, 'Loggen, kjedemålinger, «bør byttes», bekreftede deler og montert/lager-status røres ikke. Tomme felt i JSON-en endrer ingenting. Endret spesifikasjon lagres som ny, og den gamle tas vare på i historikken.'),
+    p.advarsler.length ? h('ul', { class: 'advarsler' }, p.advarsler.map((a) => h('li', {}, a))) : null);
+}
+
 export function nySykkelSide() {
   const resultat = h('div', {});
   let normalisert = [];
@@ -49,17 +66,24 @@ export function nySykkelSide() {
       return;
     }
     const nye = normalisert.filter((n) => !hentSykkel(n.id));
+    const planer = normalisert.filter((n) => hentSykkel(n.id)).map(oppdateringsplan).filter(Boolean);
+    const medEndring = planer.filter((p) => p.ops.length);
+    const oppsummert = [nye.length ? `${nye.length} ny${nye.length === 1 ? '' : 'e'}` : '', medEndring.length ? `${medEndring.length} oppdateres` : ''].filter(Boolean).join(', ');
     resultat.append(
       h('h2', { class: 'seksjon' }, 'Forhåndsvisning'),
-      h('p', { class: 'hjelp' }, 'Alle deler merkes som uverifiserte til du bekrefter dem på sykkelsiden.'),
-      ...normalisert.map((n) => forhandsvisning(n, { finnes: !!hentSykkel(n.id) })),
-      nye.length
-        ? h('button', { class: 'knapp bred', onclick: () => {
+      nye.length ? h('p', { class: 'hjelp' }, 'Nye sykler: alle deler merkes som uverifiserte til du bekrefter dem på sykkelsiden.') : null,
+      ...nye.map((n) => forhandsvisning(n)),
+      ...planer.map(oppdateringsvisning),
+      nye.length || medEndring.length
+        ? h('button', { class: 'knapp bred', onclick: (e) => {
+          e.target.disabled = true;
           nye.forEach(skrivSykkel);
-          melding(nye.length === 1 ? 'Sykkelen er importert' : `${nye.length} sykler importert`);
-          location.hash = nye.length === 1 ? `#/sykkel/${nye[0].id}` : '#/sykler';
-        } }, nye.length === 1 ? `Importer ${nye[0].sykkel.navn}` : `Importer ${nye.length} sykler`)
-        : h('p', { class: 'feiltekst' }, 'Sykkelen finnes allerede (samme navn eller id). Endre «navn» eller «id» i JSON-en for å importere den som en ny sykkel.'),
+          medEndring.forEach(skrivOppdatering);
+          melding(`Ferdig: ${oppsummert}`);
+          const alle = [...nye.map((n) => n.id), ...medEndring.map((p) => p.id)];
+          location.hash = alle.length === 1 ? `#/sykkel/${alle[0]}` : '#/sykler';
+        } }, `Importer (${oppsummert})`)
+        : h('p', { class: 'bekreftelse' }, 'Ingenting å endre.'),
     );
   };
 
@@ -71,7 +95,7 @@ export function nySykkelSide() {
       h('button', { class: 'knapp sekundaer bred', onclick: () => sykkelSkjema(null, (id) => { location.hash = `#/sykkel/${id}/info`; }) }, 'Åpne skjema')),
     h('div', { class: 'blokk' },
       h('h2', {}, 'Importer fra JSON'),
-      h('p', { class: 'hjelp' }, 'Samme format som seed/sykler.json – én sykkel, en liste eller { "sykler": [ … ] }.'),
+      h('p', { class: 'hjelp' }, 'Samme format som seed/sykler.json – én sykkel, en liste eller { "sykler": [ … ] }. Har en sykkel samme «id» som en som finnes, blir den oppdatert i stedet for lagt inn på nytt.'),
       jsonInndata(vis),
       resultat));
 }

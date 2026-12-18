@@ -197,8 +197,11 @@ export function tekstomrade(navn, verdi = '', attrs = {}) {
 }
 // valg: liste av strenger eller {id, navn}
 export function velger(navn, valg, verdi = '', tomTekst = null) {
+  // En lagret verdi som ikke står i listen (f.eks. fritekst fra import) beholdes som eget valg.
+  const finnes = valg.some((v) => String(typeof v === 'string' ? v : v.id) === String(verdi ?? ''));
   return h('select', { name: navn },
     tomTekst !== null ? h('option', { value: '' }, tomTekst) : null,
+    verdi && !finnes ? h('option', { value: verdi, selected: true }, `${verdi} (fra import)`) : null,
     valg.map((v) => {
       const id = typeof v === 'string' ? v : v.id;
       const tekst = typeof v === 'string' ? v : v.navn;

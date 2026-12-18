@@ -10,12 +10,14 @@ import {
 import { loggSkjema, borByttesSkjema, bremseBoks } from '../skjema.js';
 import { referanseBoks, referanseDemper, tubelessPafyll } from './sykkel.js';
 
-export function punkterFor(sykkelId, sesong) {
+// Punktene i en mal som gjelder for sykkelen (type og oppsett).
+export function filtrerPunkter(liste, sykkelId) {
   const s = hentSykkel(sykkelId);
   const eg = egenskaper(sykkelId);
-  return punkter.filter((p) => (p.sesong === 'begge' || p.sesong === sesong.periode)
-    && (!p.typer || p.typer.includes(s.type))
-    && (!p.krever || eg[p.krever]));
+  return liste.filter((p) => (!p.typer || p.typer.includes(s.type)) && (!p.krever || eg[p.krever]));
+}
+export function punkterFor(sykkelId, sesong) {
+  return filtrerPunkter(punkter.filter((p) => p.sesong === 'begge' || p.sesong === sesong.periode), sykkelId);
 }
 
 function lagreSjekk(id, sykkelId, sesong, endringer) {
@@ -74,7 +76,7 @@ export function sjekklisteSide(sykkelId) {
 }
 
 // Ekstra innhold for punkter med spesialfunksjon.
-function spesial(s, p) {
+export function spesial(s, p) {
   if (p.handling === 'kjedemaling') {
     const kjeder = komponenter(s.id).filter((k) => k.kategori === 'kjede');
     if (!kjeder.length) return h('p', { class: 'hjelp' }, 'Ingen kjede registrert på sykkelen.');
@@ -105,7 +107,7 @@ function spesial(s, p) {
   return null;
 }
 
-function velgBorByttes(sykkelId) {
+export function velgBorByttes(sykkelId) {
   apneModal('Marker del som bør byttes', (lukk) => {
     const valg = [
       ...komponenter(sykkelId).map((k) => ({ id: `komponent:${k.id}`, navn: `${kategoriNavn(k.kategori)}${k.merke ? ` – ${k.merke} ${k.modell || ''}` : ''}` })),

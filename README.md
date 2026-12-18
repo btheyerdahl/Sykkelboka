@@ -1,6 +1,7 @@
 # Sykkelboka
 
-Register, vedlikeholdslogg, sesongsjekklister og handleliste for familiens sykler.
+Register, vedlikeholdslogg, sesongsjekklister, «Før tur»-sjekk med pakkeliste og handleliste
+for familiens sykler.
 Webapp for iPhone (legges på hjemskjermen), med Firebase som database.
 
 ## Teknisk valg
@@ -100,13 +101,38 @@ der du kan lime inn én sykkel (et objekt), en liste eller `{ "sykler": [ … ] 
 Sykler importert der får alle deler merket **uverifisert**. På sykkelsiden bekrefter du hver
 del med ett trykk på merket «Uverifisert ✓?».
 
-Endringer fra det opprinnelige forslaget:
+### Oppdatere en sykkel fra JSON
+
+Importerer du JSON med en `id` som finnes fra før, oppdateres sykkelen i stedet for å lages på nytt.
+Du får se en forhåndsvisning med nye, endrede og uendrede felt og deler før noe lagres.
+
+- Deler matches på kategori, dekksett på posisjon og sesong, ekstrautstyr på navn.
+- **Tomme felt i JSON-en betyr «ikke endre»**, ikke «slett».
+- Endret spesifikasjon på en del lagres som ny spesifikasjon. Den gamle vises under
+  «Tidligere spesifikasjon» på delen. Det blir ikke et bytte i loggen.
+- Loggen, kjedemålinger, «bør byttes», deler du har bekreftet, montert/lager-status på dekk og
+  datoer som loggen styrer (monteringsdato, sist påfylt), blir aldri overskrevet.
+- Nye deler fra importen merkes uverifisert.
+
+Slik kan du få startdata fylt på via Claude i chat: be om JSON for én sykkel med riktig `id`,
+og lim den inn under **Sykler → + Ny sykkel → Importer fra JSON**.
+
+### Tøm alle data
+
+Nederst på admin-siden (`#/admin-seed`) kan du slette alle data, for eksempel for å kjøre alt
+opp på nytt fra en oppdatert seed-fil. Last ned sikkerhetskopien først, og skriv `SLETT` for å bekrefte.
+
+### Endringer fra det opprinnelige forslaget
 - `"id"` (valgfritt) per sykkel, for eksempel `"pappa-sti"`. Den hindrer duplikater ved ny import.
 - `"status"` (`"aktiv"`/`"arkivert"`) og `"notat"` på sykkelen, `"notat"` på dekk.
 - `"kategori"` kan være id-en fra katalogen (`"bremseklosser-foran"`) eller navnet
   (`"Bremseklosser foran"`). Ukjente kategorier lagres som «Annet», og appen sier fra.
 - Datoer kan skrives `2024-05-01` eller `01.05.2024`. Appen viser alltid dd.mm.åååå.
 - `"verktoy"` kan være en liste med tekster: `["Momentnøkkel 2–24 Nm"]`.
+- Ventiltype (`"ventil"`) lagres som `presta`, `schrader` (bilventil) eller `dunlop`
+  (vanlig sykkelventil). I JSON kan du også skrive «bilventil», «Schrader» eller «vanlig».
+- Bremsesystem og bremsevæske kan være fritekst, for eksempel «mineralolje (antatt, Shimano)».
+  Teksten beholdes og vises, og du kan velge en verdi fra listen senere.
 
 ## Redigere konfigurasjonsfilene
 
@@ -118,8 +144,9 @@ Hver fil har forklaringer øverst.
 | Fil | Hva den styrer |
 | --- | --- |
 | `konfig/komponentkatalog.js` | Delekategorier: navn, primær/sekundær, hvilke sykkeltyper og bremsesystem de gjelder for. |
-| `konfig/sjekklister.js` | Punktene i vår- og høstsjekken, og hvilke sykler/oppsett de gjelder for. |
-| `konfig/verktoy.js` | Regler for verktøyforslag ut fra standarder (BSA, Centerlock, mineralolje …). |
+| `konfig/sjekklister.js` | Punktene i vår- og høstsjekken, og hvilke sykler/oppsett de gjelder for. Nederst: `turpunkter` for «Før tur»-sjekken. |
+| `konfig/verktoy.js` | Regler for verktøyforslag ut fra standarder (BSA, Centerlock, mineralolje …). Feltet `tur` sier hvilke verktøy som havner på pakkelisten. |
+| `konfig/pakkeliste.js` | Faste linjer som alltid står på pakkelisten (resten lages automatisk). |
 | `konfig/innstillinger.js` | Visningsnavn for brukerne, sykkeltyper, bremsetyper, kjedeterskel (0,5 %), handlingstyper. |
 
 Viktig: `id`-er som allerede er brukt i databasen må ikke endres. Navn og tekster kan endres fritt.
@@ -134,12 +161,20 @@ som regel en skrivefeil i filen du endret.
   monteringsdato og spesifikasjon.
 - **Sesong**: vårsjekken gjelder fra 1. mars til 31. august, høstsjekken fra 1. september til
   slutten av februar. En fullført sjekkliste lagres som loggføring av typen «Sesongsjekk».
+- **Før tur**: velg sykler under **Mer → Turer** eller **+ Ny tur** på forsiden. Hver sykkel får en
+  sjekkliste. Pakkelisten lages fra registeret: reserveslanger med dimensjon og ventil,
+  tubeless-plugger og -væske, kjedelås etter antall gir (leses fra «12-speed» o.l. på kjeden),
+  bremseklosser, girhenger (UDH gjenkjennes) og verktøy. Like linjer slås sammen. Har syklene ulike
+  ventiler, legges en pumpe som passer alle til. «Turen er klargjort» loggfører «Turklargjøring» på
+  hver sykkel. Turer med dato vises på forsiden frem til datoen.
+- **Dekk og ventiler** (**Sykler → Dekk og ventiler**): tabell over monterte dekk på alle aktive
+  sykler, gruppert på ventiltype, dimensjon eller eier.
 - **Handlelisten** er alt som er markert «bør byttes». Når du trykker «Montert», åpnes
   bytte-skjemaet. Når det er lagret, forsvinner linjen.
 
 ## Data i Firestore
 
-Samlinger: `sykler`, `komponenter`, `dekk`, `ekstrautstyr`, `verktoy`, `logg`, `sjekklister`.
+Samlinger: `sykler`, `komponenter`, `dekk`, `ekstrautstyr`, `verktoy`, `logg`, `sjekklister`, `turer`.
 Alt utenom `sykler` har feltet `sykkelId`. Sykler arkiveres, de slettes ikke.
 
 **Sikkerhetskopi**: Mer → **Eksporter alle data** laster ned én JSON-fil med alt.
@@ -155,7 +190,8 @@ js/firebase-config.js                     Firebase-konfigurasjon (offentlig)
 js/firebase.js                            oppstart, offline-lagring
 js/app.js                                 navigasjon og innlogging
 js/data.js                                lesing/skriving og utregninger
-js/import.js                              import og eksport
+js/import.js                              import, oppdatering fra JSON, eksport og tømming
+js/tur.js                                 «Før tur»: sjekkpunkter og pakkeliste
 js/skjema.js                              skjemaene
 js/sider/                                 én fil per side
 konfig/                                   konfigurasjonsfilene

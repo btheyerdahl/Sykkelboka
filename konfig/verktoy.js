@@ -13,6 +13,7 @@
 //   dekk       – (i stedet for kategorier/sok) testes mot oppsettet på monterte dekk
 //                («tubeless» eller «slange») og ventiltypen.
 //   verktoy    – liste med generiske verktøybeskrivelser.
+//   tur        – (valgfritt) verktøy som bør være med på tur (havner på pakkelisten).
 //
 // Bruk generiske beskrivelser, ikke produktnumre.
 // ─────────────────────────────────────────────────────────────
@@ -27,13 +28,13 @@ export const regler = [
   { navn: 'Centerlock', sok: /center ?lock/i,
     verktoy: ['Centerlock låseringverktøy (innvendig eller utvendig fortanning, avhengig av låseringen)'] },
   { navn: '6-bolt bremseskiver', sok: /6[- ]?bolt/i,
-    verktoy: ['Torx T25 og momentnøkkel (lavt moment)'] },
+    verktoy: ['Torx T25 og momentnøkkel (lavt moment)'], tur: ['Torx T25'] },
   { navn: 'Kassett', kategorier: ['kassett'],
     verktoy: ['Kassettverktøy (passer navets frinav-standard)', 'Kjedepisk'] },
   { navn: 'Kjede', kategorier: ['kjede'],
-    verktoy: ['Kjedeverktøy (kjedekutter) for riktig antall gir', 'Kjedelåstang', 'Kjedemåler'] },
+    verktoy: ['Kjedeverktøy (kjedekutter) for riktig antall gir', 'Kjedelåstang', 'Kjedemåler'], tur: ['Kjedeverktøy (kjedekutter)'] },
   { navn: 'Gjennomgående aksler', kategorier: ['aksel-foran', 'aksel-bak'], sok: /x ?1\d\d|thru|boost/i,
-    verktoy: ['Unbrakonøkkel (sekskant) i riktig størrelse for akselen, eventuelt momentnøkkel'] },
+    verktoy: ['Unbrakonøkkel (sekskant) i riktig størrelse for akselen, eventuelt momentnøkkel'], tur: ['Nøkkel/unbrako for gjennomgående aksler'] },
   { navn: 'Hydrauliske bremser med mineralolje', bremser: /hydraulisk.*mineral/i,
     verktoy: ['Luftesett for mineralolje (passer bremsene)', 'Mineralolje beregnet for bremser'] },
   { navn: 'Hydrauliske bremser med DOT-væske', bremser: /hydraulisk.*dot/i,
@@ -41,9 +42,9 @@ export const regler = [
   { navn: 'Skivebremser', bremser: /skivebrems/i,
     verktoy: ['Verktøy for å presse tilbake bremsestempler', 'Isopropanol til skiver og klosser'] },
   { navn: 'Luftdempere', kategorier: ['gaffel', 'bakdemper'],
-    verktoy: ['Demperpumpe (høytrykk) med manometer'] },
+    verktoy: ['Demperpumpe (høytrykk) med manometer'], tur: ['Demperpumpe (høytrykk)'] },
   { navn: 'Tubeless', dekk: /tubeless/i,
-    verktoy: ['Ventilkjerneverktøy', 'Sprøyte eller påfyllingsflaske for tubeless-væske', 'Plugg-sett for punktering'] },
+    verktoy: ['Ventilkjerneverktøy', 'Sprøyte eller påfyllingsflaske for tubeless-væske', 'Plugg-sett for punktering'], tur: ['Ventilkjerneverktøy'] },
   { navn: 'Slange', dekk: /slange/i,
-    verktoy: ['Dekkspaker', 'Lappesaker'] },
+    verktoy: ['Dekkspaker', 'Lappesaker'], tur: ['Dekkspaker', 'Lappesaker'] },
 ];

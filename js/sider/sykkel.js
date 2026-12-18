@@ -7,7 +7,7 @@ import { regler } from '../../konfig/verktoy.js';
 import {
   sykkel as hentSykkel, komponenter, synlighet, katalogKategori, kategoriNavn, dekksett, ekstrautstyr,
   egneVerktoy, logg, intervallStatus, holdbarhet, kjedemalinger, erBremsekategori, bremseInfo, oppdater,
-  lagreNy, slett, loggfor, monterDekksett, dekkTittel, dekkFlagg, oppfrisk,
+  lagreNy, slett, loggfor, monterDekksett, dekkTittel, dekkFlagg, oppfrisk, ventilTekst,
 } from '../data.js';
 import {
   komponentSkjema, dekkSkjema, ekstrautstyrSkjema, borByttesSkjema, loggSkjema, sykkelSkjema, bremseBoks,
@@ -88,6 +88,9 @@ function komponentKort(s, k) {
     linje('Montert', k.montert ? `${visDato(k.montert)} – montert for ${varighet(k.montert)} siden` : ''),
     st ? linje('Intervall', `${k.intervallMnd} mnd · ${st.forfalt ? 'forfalt' : 'neste'} ${visDato(st.forfall)}`) : null,
     hold.length ? linje('Holdt', hold.map((x, i) => (i === 0 ? `forrige: ${x.varighet}` : x.varighet)).join(', ')) : null,
+    k.spekHistorikk?.length ? h('details', { class: 'historikk' }, h('summary', {}, `Tidligere spesifikasjon (${k.spekHistorikk.length})`),
+      h('ul', { class: 'kompakt-liste' }, [...k.spekHistorikk].reverse().map((x) => h('li', {}, `${visDato(x.dato)}: `,
+        [x.merke, x.modell, x.delenummer, x.storrelse].filter(Boolean).join(' · ') || '(tom)')))) : null,
     erKjede && siste ? linje('Kjedemåling', h('span', { class: siste.kjedemaling > kjedeTerskel ? 'tekst-varsel' : '' },
       `${visTall(siste.kjedemaling)} % (${visDato(siste.dato)})`),
     malinger.length > 1 ? h('span', { class: 'liten' }, ` · utvikling: ${malinger.map((m) => visTall(m.kjedemaling)).join(' → ')}`) : null) : null,
@@ -136,17 +139,17 @@ function dekkKortVisning(s, d) {
       h('div', { class: 'merker' },
         h('span', { class: 'merke noytral' }, d.posisjon === 'par' ? 'Foran og bak' : d.posisjon === 'foran' ? 'Foran' : 'Bak'),
         h('span', { class: 'merke noytral' }, d.sesong || ''))),
-    h('p', { class: 'spek' }, [d.dimensjon, d.oppsett === 'tubeless' ? 'Tubeless' : 'Slange'].filter(Boolean).join(' · ')),
+    h('p', { class: 'spek' }, [d.dimensjon, d.oppsett === 'tubeless' ? 'Tubeless' : 'Slange', ventilTekst(d)].filter(Boolean).join(' · ')),
     linje('Dekktype', d.dekktype),
     d.trykk?.foran || d.trykk?.bak ? linje('Trykk', [d.trykk.foran && `foran ${d.trykk.foran}`, d.trykk.bak && `bak ${d.trykk.bak}`].filter(Boolean).join(' · ')) : null,
     d.oppsett === 'tubeless' && tl ? [
-      linje('Ventil', tekstAv(tl.ventil, tl.ventillengde)),
+      linje('Ventil', ventilTekst(d)),
       linje('Væske', tl.vaeske),
       linje('Sist påfylt', tl.sistPafylt ? `${visDato(tl.sistPafylt)} (${siden(tl.sistPafylt)})` : 'ikke registrert'),
     ] : null,
     d.oppsett === 'slange' && sl ? [
       linje('Slange', tekstAv(sl.type, sl.dimensjon)),
-      linje('Ventil', tekstAv(sl.ventil, sl.ventillengde)),
+      linje('Ventil', ventilTekst(d)),
     ] : null,
     linje('Første montering', d.forsteMontering ? `${visDato(d.forsteMontering)} (${siden(d.forsteMontering)})` : ''),
     hold.length ? linje('Holdt', hold.map((x) => x.varighet).join(', ')) : null,
@@ -253,12 +256,13 @@ function infoFane(s) {
 }
 
 // ── Verktøy ─────────────────────────────────────────────────
-export function verktoyForslag(s) {
+// Reglene i verktoy.js som slår til for sykkelen: [{ regel, grunn }]
+export function regelTreff(s) {
   const komp = komponenter(s.id);
   const dekk = dekksett(s.id).filter((d) => d.status === 'montert');
   const b = bremseInfo(s);
-  const ut = new Map(); // verktøy → begrunnelser
-  const legg = (r, grunn) => r.verktoy.forEach((v) => { if (!ut.has(v)) ut.set(v, new Set()); ut.get(v).add(grunn); });
+  const treff = [];
+  const legg = (r, grunn) => treff.push({ regel: r, grunn });
   for (const r of regler) {
     if (r.bremser) { if (r.bremser.test(`${b.type} ${b.vaeske}`)) legg(r, r.navn); continue; }
     if (r.dekk) { if (dekk.some((d) => r.dekk.test(`${d.oppsett} ${d.tubeless?.ventil || d.slange?.ventil || ''}`))) legg(r, r.navn); continue; }
@@ -267,6 +271,14 @@ export function verktoyForslag(s) {
       const tekst = [k.merke, k.modell, k.delenummer, k.storrelse, k.notat].join(' ');
       if (r.sok ? r.sok.test(tekst) : r.kategorier) legg(r, `${r.navn} (${kategoriNavn(k.kategori)})`);
     }
+  }
+  return treff;
+}
+
+export function verktoyForslag(s) {
+  const ut = new Map(); // verktøy → begrunnelser
+  for (const { regel, grunn } of regelTreff(s)) {
+    regel.verktoy.forEach((v) => { if (!ut.has(v)) ut.set(v, new Set()); ut.get(v).add(grunn); });
   }
   return [...ut.entries()].map(([verktoy, grunner]) => ({ verktoy, grunner: [...grunner] }));
 }

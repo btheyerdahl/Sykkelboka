@@ -1,10 +1,12 @@
 // Skjult admin-side: #/admin-seed
 // Leser inn seed-filen (alle sykler) én gang. Sykler som allerede finnes på serveren hoppes over,
 // så siden kan trygt kjøres flere ganger uten å lage duplikater.
-import { h, melding } from '../util.js';
+import { h, melding, lastNed, iDag } from '../util.js';
 import { db, doc, getDocFromServer } from '../firebase.js';
-import { lesSykkelJson, normaliserSykkel, skrivSykkel } from '../import.js';
-import { synkronisert } from '../data.js';
+import {
+  lesSykkelJson, normaliserSykkel, skrivSykkel, eksportJson, slettAlt,
+} from '../import.js';
+import { synkronisert, state, SAMLINGER } from '../data.js';
 import { jsonInndata, forhandsvisning } from './ny-sykkel.js';
 
 export function adminSeedSide() {
@@ -46,5 +48,25 @@ export function adminSeedSide() {
     h('p', {}, 'Last opp eller lim inn seed/sykler.json. Sykler som allerede finnes (samme id eller navn), hoppes over.'),
     synkronisert() ? null : h('p', { class: 'feiltekst' }, 'Venter på kontakt med serveren …'),
     jsonInndata(vis),
-    resultat);
+    resultat,
+    tomAltBlokk());
+}
+
+// Tøm alle data: krever at «SLETT» skrives inn, og tilbyr sikkerhetskopi først.
+function tomAltBlokk() {
+  const antall = SAMLINGER.reduce((n, s) => n + state.data[s].size, 0);
+  const knapp = h('button', { class: 'knapp fare', disabled: true, onclick: () => {
+    if (felt.value.trim() !== 'SLETT') return;
+    const n = slettAlt();
+    melding(`Slettet ${n} oppføringer`);
+    location.hash = '#/';
+  } }, 'Slett alle data');
+  const felt = h('input', { type: 'text', autocomplete: 'off', autocapitalize: 'characters', placeholder: 'Skriv SLETT',
+    oninput: () => { knapp.disabled = felt.value.trim() !== 'SLETT'; } });
+  return h('div', { class: 'blokk fareblokk' },
+    h('h2', {}, 'Tøm alle data'),
+    h('p', {}, `Sletter alle sykler, deler, dekk, ekstrautstyr, verktøy, logger, sjekklister og turer (${antall} oppføringer). Handlelisten forsvinner med delene. Dette kan ikke angres.`),
+    h('button', { class: 'knapp sekundaer bred', onclick: () => lastNed(`sykkelboka-${iDag()}-for-sletting.json`, eksportJson()) }, '1. Last ned sikkerhetskopi først'),
+    h('label', { class: 'felt' }, h('span', { class: 'etikett' }, '2. Skriv SLETT for å bekrefte'), felt),
+    knapp);
 }
